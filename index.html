@@ -1,0 +1,2260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mops UP</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-top: #1d2036;
+      --bg-mid: #22263f;
+      --bg-bottom: #191c30;
+      --surface: rgba(23, 27, 50, 0.86);
+      --surface-2: rgba(34, 40, 74, 0.92);
+      --border: rgba(155, 175, 225, 0.35);
+      --text: #f7faff;
+      --muted: #cfd9f2;
+      --purple-1: #7b61ff;
+      --purple-2: #5b7cff;
+      --gold: #ffc93c;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        url("фон.png") center / cover fixed no-repeat,
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+      padding-bottom: 96px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .screen {
+      display: none;
+      padding: 14px 16px 24px;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 5;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .brand-img-wrap {
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      height: 36px;
+    }
+
+    .brand-img {
+      height: 36px;
+      width: auto;
+      max-width: 155px;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .brand-fallback {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-weight: 900;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      text-shadow: 0 2px 8px rgba(10, 25, 65, 0.35);
+    }
+
+    .brand-fallback .up {
+      color: #6ea8ff;
+      font-size: 19px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stars-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(18, 22, 42, 0.9);
+      border: 1px solid rgba(155, 175, 225, 0.4);
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .topup-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      background: linear-gradient(90deg, #7d66ff, #647eff);
+      box-shadow: 0 6px 18px rgba(107, 108, 255, 0.35);
+      cursor: pointer;
+    }
+
+    .gear-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid rgba(155, 175, 225, 0.5);
+      background: rgba(18, 22, 42, 0.9);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(8, 12, 28, 0.35);
+    }
+
+    .avatar-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 201, 60, 0.85);
+      background: #f6c945;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(8, 12, 28, 0.4);
+    }
+
+    .avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 50%;
+      display: block;
+    }
+
+    /* Home Banner */
+    .gifts-banner-photo {
+      position: relative;
+      border-radius: 22px;
+      min-height: 176px;
+      overflow: hidden;
+      margin-bottom: 22px;
+      border: 1px solid rgba(155, 175, 225, 0.4);
+      box-shadow: 0 12px 28px rgba(8, 12, 28, 0.35);
+      cursor: pointer;
+      background: linear-gradient(125deg, #1b449c 0%, #2664d6 55%, #478bf5 100%);
+    }
+
+    .gifts-banner-photo img {
+      width: 100%;
+      height: 176px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gifts-banner-fallback {
+      padding: 22px 20px;
+      min-height: 176px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .gifts-banner-fallback h2 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 900;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 12px;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(8, 12, 28, 0.45);
+    }
+
+    /* Games Grid */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .game-card-photo {
+      position: relative;
+      height: 204px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(155, 175, 225, 0.4);
+      cursor: pointer;
+      background: linear-gradient(180deg, #5a3c16 0%, #231d38 100%);
+      box-shadow: 0 10px 24px rgba(8, 12, 28, 0.38);
+    }
+
+    .game-card-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-card-fallback {
+      height: 100%;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .game-card-fallback .pug-sticker {
+      font-size: 82px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .game-card-fallback .label {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .placeholder-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* Settings screen */
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .settings-label {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .settings-value {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .volume-slider {
+      width: 100%;
+      accent-color: var(--gold);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .toggle-music-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .settings-hint {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Bottom navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      background: rgba(18, 22, 42, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      z-index: 30;
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 6px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      background: rgba(91, 124, 255, 0.35);
+      color: #fff;
+    }
+
+    /* Cases catalog */
+    .cases-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .case-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease;
+    }
+
+    .case-card:active {
+      transform: scale(0.98);
+    }
+
+    .case-thumb {
+      height: 165px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 64px;
+      position: relative;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(139, 92, 246, 0.35), rgba(20, 32, 72, 0.82));
+    }
+
+    .case-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .case-footer {
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .case-name {
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .price-pill {
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Case opening screen */
+    .case-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .back-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .case-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      margin-bottom: 12px;
+    }
+
+    .case-badge-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .case-badge-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .case-title-wrap h1 {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .count-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .count-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 9px 6px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .count-btn.active {
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .multi-reels {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0 22px;
+    }
+
+    .spinner-stage {
+      position: relative;
+      padding: 20px 0;
+      background: rgba(18, 22, 42, 0.86);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    .arrow-top,
+    .arrow-bottom {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      z-index: 4;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.65));
+    }
+
+    .arrow-top {
+      top: 6px;
+      border-top: 9px solid #ffffff;
+    }
+
+    .arrow-bottom {
+      bottom: 6px;
+      border-bottom: 9px solid #ffffff;
+    }
+
+    .reel-track {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-left: 50%;
+      will-change: transform;
+    }
+
+    .reel-card {
+      width: 112px;
+      height: 124px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(67, 62, 148, 0.86), rgba(34, 38, 92, 0.94));
+      border: 1px solid rgba(168, 156, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-shrink: 0;
+      padding: 6px;
+    }
+
+    .reel-card.center-highlight {
+      border-color: #b794ff;
+      box-shadow: 0 0 20px rgba(139, 92, 246, 0.45);
+    }
+
+    .item-img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+      border-radius: 12px;
+    }
+
+    .emoji-fallback {
+      font-size: 38px;
+      line-height: 1;
+      display: block;
+      text-align: center;
+    }
+
+    .reel-name {
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .reel-price {
+      font-size: 11px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .reel-chance {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .open-case-btn {
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 20px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      box-shadow: 0 10px 26px rgba(107, 108, 255, 0.4);
+      cursor: pointer;
+    }
+
+    .open-case-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .result-banner {
+      margin-top: 14px;
+      text-align: center;
+      min-height: 24px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    /* Upgrader Wheel Screen */
+    .wheel-section {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 18px;
+      margin-bottom: 14px;
+    }
+
+    .wheel-outer {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      border-radius: 50%;
+      padding: 12px;
+      background: linear-gradient(180deg, #27386e, #121a38);
+      border: 2px solid rgba(155, 175, 225, 0.45);
+      box-shadow: 0 14px 34px rgba(8, 12, 28, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-disc {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: conic-gradient(var(--gold) 0deg 0deg, #39456b 0deg 360deg);
+      position: relative;
+    }
+
+    .pointer-rotator {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 6;
+      transition: transform 3s cubic-bezier(0.14, 0.84, 0.22, 1);
+    }
+
+    .pointer-triangle {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 22px solid var(--gold);
+      filter: drop-shadow(0 0 10px rgba(255, 201, 60, 0.8));
+    }
+
+    .wheel-center-cap {
+      position: absolute;
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, #233263, #111833);
+      border: 2px solid rgba(155, 175, 225, 0.4);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      z-index: 3;
+      cursor: pointer;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .chance-readout {
+      margin-top: 12px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .chance-readout span {
+      color: var(--gold);
+    }
+
+    .upgrade-pair {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .slot-picker-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .slot-picker-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .slot-picker-main {
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .arrow-mid {
+      font-size: 18px;
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .chance-pills-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chance-pill-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chance-pill-btn.active {
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      border-color: transparent;
+      color: #fff;
+    }
+
+    .stars-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .stars-star-trigger {
+      border: none;
+      border-radius: 12px;
+      background: rgba(255, 201, 60, 0.22);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stars-custom-box {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .stars-custom-box.open {
+      display: block;
+    }
+
+    .stars-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .stars-input {
+      flex: 1;
+      background: rgba(11, 14, 31, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .apply-stars-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 800;
+      color: #111;
+      background: var(--gold);
+      cursor: pointer;
+    }
+
+    .upgrade-submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 15px 18px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, var(--purple-1), var(--purple-2));
+      box-shadow: 0 10px 26px rgba(107, 108, 255, 0.35);
+      cursor: pointer;
+    }
+
+    .upgrade-submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .upgrade-status {
+      margin-top: 12px;
+      text-align: center;
+      min-height: 24px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .upgrade-status.win {
+      color: #4ade80;
+    }
+
+    .upgrade-status.lose {
+      color: #ff6b6b;
+    }
+
+    .picker-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+
+    .picker-panel.open {
+      display: block;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+
+    .picker-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .picker-card.selected {
+      border-color: var(--gold);
+    }
+
+    /* Profile / Inventory / Statistics / Catalog */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .profile-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inv-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .inv-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sell-all-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--green);
+      color: #07130b;
+      cursor: pointer;
+    }
+
+    .sell-all-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .inv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      min-height: 110px;
+    }
+
+    .inv-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inv-item-name {
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .inv-item-price {
+      font-size: 12px;
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .sell-btn {
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--green);
+      color: #07130b;
+      cursor: pointer;
+    }
+
+    .empty-inv {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 26px 10px;
+      font-size: 14px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .stat-pug-avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      border: 2px solid rgba(255, 201, 60, 0.85);
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(8, 12, 28, 0.35);
+    }
+
+    .stat-label {
+      color: #dbe8ff;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 900;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stats-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .stats-two .stat-box {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 0;
+    }
+
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .catalog-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .catalog-name {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .catalog-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .catalog-price {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold);
+      background: var(--surface-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Home Screen -->
+  <div class="screen active" id="homeScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="stars-pill" onclick="goScreen('profileScreen')">
+          <span>⭐</span>
+          <span class="stars-display">100</span>
+        </div>
+        <button class="topup-btn" id="topupBtnHome">+100</button>
+        <button class="gear-btn" onclick="goScreen('settingsScreen')" aria-label="⚙">⚙</button>
+        <button class="avatar-btn" onclick="goScreen('profileScreen')" title="Профиль">
+          <img data-asset="avatar" alt="Профиль" />
+        </button>
+      </div>
+    </div>
+
+    <div class="gifts-banner-photo" onclick="goScreen('casesScreen')">
+      <img data-asset="gifts" alt="Подарки" />
+      <div class="gifts-banner-fallback" style="display:none;">
+        <div>
+          <h2>Подарки</h2>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Игры</h3>
+    <div class="games-grid">
+      <div class="game-card-photo" id="openUpgradeGameBtn">
+        <img data-asset="upgrader" alt="Апгрейд" />
+        <div class="game-card-fallback" style="display:none;">
+          <div class="pug-sticker">🐶</div>
+          <div class="label">Апгрейд</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Screen -->
+  <div class="screen" id="settingsScreen">
+    <div class="topbar">
+      <button class="back-btn" onclick="goScreen('homeScreen')">← Назад</button>
+      <button class="gear-btn" aria-label="⚙">⚙</button>
+    </div>
+
+    <div class="settings-card">
+      <div class="settings-row">
+        <span class="settings-label">Громкость музыки</span>
+        <span class="settings-value" id="volumeValueText">50</span>
+      </div>
+      <input
+        type="range"
+        min="1"
+        max="100"
+        value="50"
+        class="volume-slider"
+        id="musicVolumeSlider"
+      />
+      <button class="toggle-music-btn" id="toggleMusicBtn">Запустить / Пауза музыки</button>
+      <div class="settings-hint" id="musicSourceStatus">
+        Залей файл <b>music.mp3</b> в корень репозитория, чтобы играл твой трек. Если файла нет — включится мягкий фоновый звук.
+      </div>
+    </div>
+  </div>
+
+  <!-- Upgrader Screen -->
+  <div class="screen" id="upgradeScreen">
+    <div class="topbar">
+      <button class="back-btn" onclick="goScreen('homeScreen')">← Назад</button>
+      <div class="stars-pill" onclick="goScreen('profileScreen')">
+        <span>⭐</span>
+        <span class="stars-display">100</span>
+      </div>
+      <button class="gear-btn" onclick="goScreen('settingsScreen')" aria-label="⚙">⚙</button>
+      <button class="topup-btn" id="topupBtnUpgrade">+100</button>
+    </div>
+
+    <div class="wheel-section">
+      <div class="wheel-outer">
+        <div class="wheel-disc" id="upgradeWheelDisc"></div>
+        <div class="pointer-rotator" id="pointerRotator">
+          <div class="pointer-triangle"></div>
+        </div>
+        <div class="wheel-center-cap" id="wheelCenterCap">
+          <div style="font-size:22px;font-weight:900;">+</div>
+          <div style="font-size:12px;font-weight:800;color:#dbe4ff;" id="wheelCenterLabel">Выберите цель</div>
+        </div>
+      </div>
+      <div class="chance-readout">Шанс улучшения <span id="upgradeChanceText">0%</span></div>
+    </div>
+
+    <div class="upgrade-pair">
+      <div class="slot-picker-card" id="sourceSlotCard">
+        <div class="slot-picker-label">Ваш подарок</div>
+        <div class="slot-picker-main" id="sourceSlotValue">+ Выбрать</div>
+      </div>
+
+      <div class="arrow-mid">→</div>
+
+      <div class="slot-picker-card" id="targetSlotCard">
+        <div class="slot-picker-label">Хочу получить</div>
+        <div class="slot-picker-main" id="targetSlotValue">+ Выбрать из каталога</div>
+      </div>
+    </div>
+
+    <div class="chance-pills-row" id="chancePillsRow">
+      <button class="chance-pill-btn" data-chance="75">75%</button>
+      <button class="chance-pill-btn" data-chance="50">50%</button>
+      <button class="chance-pill-btn" data-chance="35">35%</button>
+      <button class="chance-pill-btn" data-chance="20">20%</button>
+      <button class="chance-pill-btn" data-chance="10">10%</button>
+    </div>
+
+    <div class="stars-mode-bar">
+      <span style="font-size:13px;font-weight:700;color:#dbe4ff;" id="stakeModeSummary">Выберите 1 подарок или введите звёзды</span>
+      <button class="stars-star-trigger" id="toggleStarsInputBtn">⭐ Ставка в звёздах</button>
+    </div>
+
+    <div class="stars-custom-box" id="starsCustomBox">
+      <div style="font-size:12px;color:var(--muted);font-weight:700;">Введите количество звёзд для апгрейда:</div>
+      <div class="stars-input-row">
+        <input type="number" min="1" step="1" class="stars-input" id="customStarsInput" placeholder="Напр. 25" />
+        <button class="apply-stars-btn" id="applyCustomStarsBtn">Поставить ⭐</button>
+      </div>
+    </div>
+
+    <button class="upgrade-submit-btn" id="runUpgradeBtn">Улучшить</button>
+    <div class="upgrade-status" id="upgradeStatusText"></div>
+
+    <div class="picker-panel" id="pickerPanel">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:800;font-size:14px;" id="pickerTitle">Выбор</span>
+        <button class="back-btn" id="closePickerBtn">Закрыть</button>
+      </div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </div>
+  </div>
+
+  <!-- Screen 2: Cases Catalog -->
+  <div class="screen" id="casesScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="stars-pill" onclick="goScreen('profileScreen')">
+          <span>⭐</span>
+          <span class="stars-display">100</span>
+        </div>
+        <button class="topup-btn" id="topupBtnCases">+100</button>
+        <button class="gear-btn" onclick="goScreen('settingsScreen')" aria-label="⚙">⚙</button>
+        <button class="avatar-btn" onclick="goScreen('profileScreen')" title="Профиль">
+          <img data-asset="avatar" alt="Профиль" />
+        </button>
+      </div>
+    </div>
+
+    <h3 class="section-title">Новый год</h3>
+    <div class="cases-grid">
+      <div class="case-card" onclick="openCaseView('snowmen')">
+        <div class="case-thumb">
+          <img data-asset="case_snowmen" alt="Снеговики" />
+        </div>
+        <div class="case-footer">
+          <span class="case-name">Снеговики</span>
+          <span class="price-pill">50 ⭐</span>
+        </div>
+      </div>
+
+      <div class="case-card" onclick="openCaseView('frost')">
+        <div class="case-thumb">
+          <img data-asset="case_frost" alt="Мороз" />
+        </div>
+        <div class="case-footer">
+          <span class="case-name">Мороз</span>
+          <span class="price-pill">45 ⭐</span>
+        </div>
+      </div>
+
+      <div class="case-card" onclick="openCaseView('newyear')">
+        <div class="case-thumb">
+          <img data-asset="case_newyear" alt="Новогодний" />
+        </div>
+        <div class="case-footer">
+          <span class="case-name">Новогодний</span>
+          <span class="price-pill">200 ⭐</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screens 3 & 4: Case Spinner View -->
+  <div class="screen" id="caseOpenScreen">
+    <div class="case-header-row">
+      <button class="back-btn" onclick="goScreen('casesScreen')">← Кейсы</button>
+      <div class="stars-pill" onclick="goScreen('profileScreen')">
+        <span>⭐</span>
+        <span class="stars-display">100</span>
+      </div>
+      <button class="gear-btn" onclick="goScreen('settingsScreen')" aria-label="⚙">⚙</button>
+    </div>
+
+    <div class="case-title-wrap">
+      <div class="case-badge-icon" id="activeCaseIcon">⛄</div>
+      <h1 id="activeCaseTitle">Снеговики</h1>
+    </div>
+
+    <div class="count-selector" id="countSelector">
+      <button class="count-btn active" data-count="1">1x</button>
+      <button class="count-btn" data-count="2">2x</button>
+      <button class="count-btn" data-count="3">3x</button>
+      <button class="count-btn" data-count="4">4x</button>
+      <button class="count-btn" data-count="5">5x</button>
+    </div>
+
+    <div class="multi-reels" id="multiReelsContainer"></div>
+
+    <button class="open-case-btn" id="openCaseActionBtn">Открыть за 50 ⭐</button>
+    <div class="result-banner" id="caseResultText"></div>
+  </div>
+
+  <!-- Screen 5: Profile / Inventory / Statistics / Catalog -->
+  <div class="screen" id="profileScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="stars-pill">
+          <span>⭐</span>
+          <span class="stars-display">100</span>
+        </div>
+        <button class="topup-btn" id="topupBtnProfile">+100</button>
+        <button class="gear-btn" onclick="goScreen('settingsScreen')" aria-label="⚙">⚙</button>
+        <button class="avatar-btn" onclick="goScreen('homeScreen')" title="На главную">
+          <img data-asset="avatar" alt="Профиль" />
+        </button>
+      </div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-card-head">
+        <div class="inv-title-wrap">
+          <span>🎒</span>
+          <span>Инвентарь</span>
+        </div>
+        <div class="inv-actions">
+          <button class="sell-all-btn" id="sellAllBtn">Продать все</button>
+          <button class="back-btn" onclick="goScreen('homeScreen')">Назад</button>
+        </div>
+      </div>
+      <div class="inv-grid" id="profileInventoryGrid"></div>
+    </div>
+
+    <h3 class="section-title">Моя статистика</h3>
+
+    <div class="stat-box">
+      <img class="stat-pug-avatar" data-asset="avatar" alt="Мопс" />
+      <div>
+        <div class="stat-label">Лучший выигрыш</div>
+        <div class="stat-value">
+          <span id="bestWinValue">0</span>
+          <span>⭐</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-two">
+      <div class="stat-box">
+        <div class="stat-label">Оборот</div>
+        <div class="stat-value">
+          <span id="turnoverValue">0</span>
+          <span>⭐</span>
+        </div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Игр сыграно</div>
+        <div class="stat-value" id="gamesPlayedValue">0</div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Каталог (1 GRAM = 70 ⭐)</h3>
+    <div class="catalog-grid" id="profileCatalogGrid"></div>
+  </div>
+
+  <!-- Extra tabs -->
+  <div class="screen" id="tasksScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="stars-pill" onclick="goScreen('profileScreen')">
+          <span>⭐</span>
+          <span class="stars-display">100</span>
+        </div>
+        <button class="gear-btn" onclick="goScreen('settingsScreen')" aria-label="⚙">⚙</button>
+      </div>
+    </div>
+    <h3 class="section-title">Задания</h3>
+    <div class="placeholder-box">
+      Нажми «+100» вверху или открывай кейсы «Снеговики» (50 ⭐), «Мороз» (45 ⭐) и «Новогодний» (200 ⭐) — все выигрыши и предметы сохраняются.
+    </div>
+  </div>
+
+  <div class="screen" id="bonusesScreen">
+    <div class="topbar">
+      <div class="brand-img-wrap" onclick="goScreen('homeScreen')">
+        <img class="brand-img" data-asset="logo" alt="Mops UP" />
+        <span class="brand-fallback" style="display:none;"><span>Mops</span><span class="up">UP</span></span>
+      </div>
+      <div class="top-actions">
+        <div class="stars-pill" onclick="goScreen('profileScreen')">
+          <span>⭐</span>
+          <span class="stars-display">100</span>
+        </div>
+        <button class="gear-btn" onclick="goScreen('settingsScreen')" aria-label="⚙">⚙</button>
+      </div>
+    </div>
+    <h3 class="section-title">Бонусы</h3>
+    <div class="placeholder-box">
+      Нужно больше звёзд? Нажми «+100» в шапке экрана, чтобы добавить +100 ⭐ на баланс.
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="homeScreen">Игры</button>
+    <button class="nav-item" data-target="casesScreen">Кейсы</button>
+    <button class="nav-item" data-target="tasksScreen">Задания</button>
+    <button class="nav-item" data-target="bonusesScreen">Бонусы</button>
+  </nav>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+
+    const GRAM_TO_STARS = 70;
+    const GIFT_FOLDER = "Тг каталог подарков";
+
+    const ASSET_CANDIDATES = {
+      logo: ["Mops Up logo.png", encodeURI("Mops Up logo.png"), "Mops Up.png", "Mops.png", "logo.png"],
+      gifts: ["Подарки.png", "%D0%9F%D0%BE%D0%B4%D0%B0%D1%80%D0%BA%D0%B8.png", "gifts.png"],
+      upgrader: ["Апгрейдер.png", "%D0%90%D0%BF%D0%B3%D1%80%D0%B5%D0%B9%D0%B4%D0%B5%D1%80.png", "Апгрейдер_2.png", "upgrader.png"],
+      avatar: ["Мопс лицо.jpg", encodeURI("Мопс лицо.jpg"), "Мопс лицо_2.jpg", "профиль.png", "аватар.png", "avatar.png"],
+      bg: ["фон.png", "%D1%84%D0%BE%D0%BD.png", "фон_2.png", "bg.png"],
+      case_snowmen: ["Снеговики.png", "snowmen.png"],
+      case_frost: ["Мороз.png", "frost.png"],
+      case_newyear: ["Новогодний.png", "newyear.png"]
+    };
+
+    function bindImageWithFallback(img, candidates, onAllFailed) {
+      if (!img || !candidates || !candidates.length) return;
+      let idx = 0;
+      img.onerror = () => {
+        idx += 1;
+        if (idx < candidates.length) {
+          img.src = candidates[idx];
+        } else if (typeof onAllFailed === "function") {
+          onAllFailed(img);
+        } else {
+          img.style.display = "none";
+        }
+      };
+      img.src = candidates[0];
+    }
+
+    function initAssets() {
+      const bgProbe = new Image();
+      bgProbe.onload = () => {
+        document.body.style.backgroundImage = `url("${bgProbe.currentSrc}")`;
+      };
+      let bgIdx = 0;
+      bgProbe.onerror = () => {
+        bgIdx += 1;
+        if (bgIdx < ASSET_CANDIDATES.bg.length) bgProbe.src = ASSET_CANDIDATES.bg[bgIdx];
+      };
+      bgProbe.src = ASSET_CANDIDATES.bg[0];
+
+      document.querySelectorAll("img[data-asset]").forEach((img) => {
+        const key = img.dataset.asset;
+        const candidates = ASSET_CANDIDATES[key];
+        bindImageWithFallback(img, candidates, (el) => {
+          el.style.display = "none";
+          if (key === "logo" && el.nextElementSibling) {
+            el.nextElementSibling.style.display = "inline-flex";
+          } else if ((key === "gifts" || key === "upgrader") && el.nextElementSibling) {
+            el.nextElementSibling.style.display = "flex";
+          } else if (key === "avatar" && el.parentElement && !el.classList.contains("stat-pug-avatar")) {
+            el.parentElement.textContent = "🐶";
+          }
+        });
+      });
+    }
+
+    /* Background music system (1..100 volume) */
+    const MUSIC_KEY = "mops_up_music_v1";
+    const MUSIC_FILES = ["music.mp3", "bg-music.mp3", "ambient.mp3"];
+    let musicState = { volume: 50, enabled: true };
+    try {
+      const rawM = localStorage.getItem(MUSIC_KEY);
+      if (rawM) {
+        const p = JSON.parse(rawM);
+        musicState.volume = Math.min(100, Math.max(1, Number(p.volume) || 50));
+        musicState.enabled = typeof p.enabled === "boolean" ? p.enabled : true;
+      }
+    } catch (e) {}
+
+    const bgAudio = new Audio();
+    bgAudio.loop = true;
+    bgAudio.preload = "auto";
+    let audioFileReady = false;
+    let synthCtx = null;
+    let synthGain = null;
+    let synthTimer = null;
+
+    function probeAudioFile(idx = 0) {
+      if (idx >= MUSIC_FILES.length) return;
+      const test = new Audio();
+      test.src = MUSIC_FILES[idx];
+      test.oncanplaythrough = () => {
+        if (audioFileReady) return;
+        audioFileReady = true;
+        bgAudio.src = MUSIC_FILES[idx];
+        bgAudio.volume = musicState.volume / 100;
+        document.getElementById("musicSourceStatus").innerHTML = `Играет файл <b>${MUSIC_FILES[idx]}</b>.`;
+        if (musicState.enabled) bgAudio.play().catch(() => {});
+      };
+      test.onerror = () => probeAudioFile(idx + 1);
+    }
+
+    function startSynthPad() {
+      if (synthTimer) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      if (!synthCtx) {
+        synthCtx = new AudioContext();
+        synthGain = synthCtx.createGain();
+        synthGain.connect(synthCtx.destination);
+      }
+      if (synthCtx.state === "suspended") synthCtx.resume().catch(() => {});
+      const notes = [261.63, 329.63, 392.0, 493.88];
+      let step = 0;
+      const playNote = () => {
+        if (!musicState.enabled || audioFileReady || !synthCtx) return;
+        const osc = synthCtx.createOscillator();
+        const noteGain = synthCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notes[step % notes.length];
+        const amp = (musicState.volume / 100) * 0.08;
+        noteGain.gain.setValueAtTime(0.0001, synthCtx.currentTime);
+        noteGain.gain.exponentialRampToValueAtTime(Math.max(0.0005, amp), synthCtx.currentTime + 0.3);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, synthCtx.currentTime + 2.6);
+        osc.connect(noteGain);
+        noteGain.connect(synthGain);
+        osc.start();
+        osc.stop(synthCtx.currentTime + 2.7);
+        step += 1;
+      };
+      playNote();
+      synthTimer = setInterval(playNote, 2400);
+    }
+
+    function stopSynthPad() {
+      if (synthTimer) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+    }
+
+    function applyMusicSettings() {
+      const slider = document.getElementById("musicVolumeSlider");
+      const label = document.getElementById("volumeValueText");
+      const btn = document.getElementById("toggleMusicBtn");
+      slider.value = String(musicState.volume);
+      label.textContent = String(musicState.volume);
+      bgAudio.volume = musicState.volume / 100;
+      btn.textContent = musicState.enabled ? "Пауза музыки" : "Включить музыку";
+      try {
+        localStorage.setItem(MUSIC_KEY, JSON.stringify(musicState));
+      } catch (e) {}
+    }
+
+    function kickMusicOnInteraction() {
+      if (!musicState.enabled) return;
+      if (audioFileReady) {
+        bgAudio.play().catch(() => {});
+      } else {
+        startSynthPad();
+      }
+    }
+
+    document.getElementById("musicVolumeSlider").addEventListener("input", (e) => {
+      musicState.volume = Math.min(100, Math.max(1, Number(e.target.value) || 1));
+      applyMusicSettings();
+    });
+
+    document.getElementById("toggleMusicBtn").addEventListener("click", () => {
+      musicState.enabled = !musicState.enabled;
+      applyMusicSettings();
+      if (musicState.enabled) {
+        kickMusicOnInteraction();
+      } else {
+        bgAudio.pause();
+        stopSynthPad();
+      }
+    });
+
+    document.addEventListener("pointerdown", kickMusicOnInteraction, { once: true });
+    applyMusicSettings();
+    probeAudioFile(0);
+
+    function fromGram(gramValue) {
+      return Math.round(gramValue * GRAM_TO_STARS);
+    }
+
+    function giftFile(name) {
+      return `${name}.webp`;
+    }
+
+    /* Все подарки со скриншотов Телегифтера (GRAM * 70 = ⭐, звёзды остаются как есть) */
+    const CATALOG_GIFTS = [
+      { id: "chill_flame", name: "Chill Flame", file: "Chill Flame.webp", gram: 7.49, price: fromGram(7.49), icon: "🔥" },
+      { id: "b_day_candle", name: "B-day Candle", file: "B-day Candle.webp", gram: 7.5, price: fromGram(7.5), icon: "🕯️" },
+      { id: "ice_cream", name: "Ice Cream", file: "Ice Cream.webp", gram: 7.52, price: fromGram(7.52), icon: "🍦" },
+      { id: "lunar_snake", name: "Lunar Snake", file: "Lunar Snake.webp", gram: 7.56, price: fromGram(7.56), icon: "🐍" },
+      { id: "big_year", name: "Big Year", file: "Big Year.webp", gram: 7.58, price: fromGram(7.58), icon: "🎉" },
+      { id: "snake_box", name: "Snake Box", file: "Snake Box.webp", gram: 7.58, price: fromGram(7.58), icon: "📦" },
+      { id: "whip_cupcake", name: "Whip Cupcake", file: "Whip Cupcake.webp", gram: 7.85, price: fromGram(7.85), icon: "🧁" },
+      { id: "xmas_stocking", name: "Xmas Stocking", file: "Xmas Stocking.webp", gram: 7.86, price: fromGram(7.86), icon: "🧦" },
+      { id: "tama_gadget", name: "Tama Gadget", file: "Tama Gadget.webp", gram: 7.87, price: fromGram(7.87), icon: "🕹️" },
+      { id: "happy_brownie", name: "Happy Brownie", file: "Happy Brownie.webp", gram: 7.68, price: fromGram(7.68), icon: "💩" },
+      { id: "miracle_lamp", name: "Miracle Lamp", file: "Genie Lamp.webp", gram: 7.7, price: fromGram(7.7), icon: "🪔" },
+      { id: "hypno_lollipop", name: "Hypno Lollipop", file: "Hypno Lollipop.webp", gram: 7.73, price: fromGram(7.73), icon: "🍭" },
+      { id: "jack_in_the_box", name: "Jack in the Box", file: "Jack in the Box.webp", gram: 7.73, price: fromGram(7.73), icon: "🎁" },
+      { id: "jester_hat", name: "Jester Hat", file: "Jester Hat.webp", gram: 7.77, price: fromGram(7.77), icon: "🎩" },
+      { id: "mood_pack", name: "Mood Pack", file: "Backpack.webp", gram: 7.77, price: fromGram(7.77), icon: "🎒" },
+      { id: "fresh_socks", name: "Fresh Socks", file: "Fresh Socks.webp", gram: 7.8, price: fromGram(7.8), icon: "🧦" },
+      { id: "pet_snake", name: "Pet Snake", file: "Pet Snake.webp", gram: 7.9, price: fromGram(7.9), icon: "🐍" },
+      { id: "timeless_book", name: "Timeless Book", file: "Book.webp", gram: 7.92, price: fromGram(7.92), icon: "📕" },
+      { id: "homemade_cake", name: "Homemade Cake", file: "Homemade Cake.webp", gram: 7.93, price: fromGram(7.93), icon: "🎂" },
+      { id: "money_pot", name: "Money Pot", file: "Money Pot.webp", gram: 7.95, price: fromGram(7.95), icon: "🏺" },
+      { id: "stellar_rocket", name: "Stellar Rocket", file: "Stellar Rocket.webp", gram: 7.96, price: fromGram(7.96), icon: "🚀" },
+      { id: "star_notepad", name: "Star Notepad", file: "Star Notepad.webp", gram: 8.37, price: fromGram(8.37), icon: "📓" },
+      { id: "hex_pot", name: "Hex Pot", file: "Hex Pot.webp", gram: 8.38, price: fromGram(8.38), icon: "⚗️" },
+      { id: "cookie_heart", name: "Cookie Heart", file: "Cookie Heart.webp", gram: 8.43, price: fromGram(8.43), icon: "🍪" },
+      { id: "mousse_cake", name: "Mousse Cake", file: "Mousse Cake.webp", gram: 8.59, price: fromGram(8.59), icon: "🍰" },
+      { id: "desk_calendar", name: "Desk Calendar", file: "Desk Calendar.webp", gram: 8.66, price: fromGram(8.66), icon: "📅" },
+      { id: "ginger_cookie", name: "Ginger Cookie", file: "Ginger Cookie.webp", gram: 8.69, price: fromGram(8.69), icon: "🍪" },
+      { id: "clover_pin", name: "Clover Pin", file: "Clover Pin.webp", gram: 9, price: fromGram(9), icon: "🍀" },
+      { id: "pretty_posy", name: "Pretty Posy", file: "Pretty Posy.webp", gram: 9.06, price: fromGram(9.06), icon: "💐" },
+      { id: "swag_bag", name: "Swag Bag", file: "Swag Bag.webp", gram: 9.28, price: fromGram(9.28), icon: "🛍️" },
+      { id: "bow_tie", name: "Bow Tie", file: "Bow Tie.webp", gram: 9.46, price: fromGram(9.46), icon: "🎀" },
+      { id: "liberty_figure", name: "Liberty Figure", file: "Statue of Liberty.webp", gram: 9.55, price: fromGram(9.55), icon: "🗽" },
+      { id: "faith_amulet", name: "Faith Amulet", file: "Faith Amulet.webp", gram: 9.69, price: fromGram(9.69), icon: "🌙" },
+      { id: "input_key", name: "Input Key", file: "Input Key.webp", gram: 10.73, price: fromGram(10.73), icon: "⌨️" },
+      { id: "light_sword", name: "Light Sword", file: "Light Sword.webp", gram: 10.94, price: fromGram(10.94), icon: "⚔️" },
+      { id: "eternal_candle", name: "Eternal Candle", file: "Eternal Candle.webp", gram: 11.42, price: fromGram(11.42), icon: "🕯️" },
+      { id: "jolly_chimp", name: "Jolly Chimp", file: "Jolly Chimp.webp", gram: 12.6, price: fromGram(12.6), icon: "🐒" },
+      { id: "fine_pen", name: "Fine Pen", file: "Pen.webp", gram: 13.33, price: fromGram(13.33), icon: "✒️" },
+      { id: "evil_eye", name: "Evil Eye", file: "Evil Eye.webp", gram: 14.14, price: fromGram(14.14), icon: "👁️" },
+      { id: "myth_mask", name: "Myth Mask", file: "Mask.webp", gram: 14.2, price: fromGram(14.2), icon: "🎭" },
+      { id: "berry_box", name: "Berry Box", file: "Berry Box.webp", gram: 14.72, price: fromGram(14.72), icon: "🍓" },
+      { id: "bunny_muffin", name: "Bunny Muffin", file: "Bunny Muffin.webp", gram: 14.95, price: fromGram(14.95), icon: "🧁" },
+      { id: "sleigh_bell", name: "Sleigh Bell", file: "Sleigh Bell.webp", gram: 17.36, price: fromGram(17.36), icon: "🔔" },
+      { id: "love_candle", name: "Love Candle", file: "Love Candle.webp", gram: 18.7, price: fromGram(18.7), icon: "🕯️" },
+      { id: "lucky_locket", name: "Lucky Locket", file: "Heart Locket.webp", gram: 18.89, price: fromGram(18.89), icon: "💛" },
+      { id: "flying_broom", name: "Flying Broom", file: "Flying Broom.webp", gram: 18.9, price: fromGram(18.9), icon: "🧹" },
+      { id: "valentine_box", name: "Valentine Box", file: "Valentine Box.webp", gram: 21.69, price: fromGram(21.69), icon: "💝" },
+      { id: "crystal_ball", name: "Crystal Ball", file: "Crystal Ball.webp", gram: 21.9, price: fromGram(21.9), icon: "🔮" },
+      { id: "snoop_cigar", name: "Snoop Cigar", file: "Snoop Cigar.webp", gram: 24.44, price: fromGram(24.44), icon: "🚬" },
+      { id: "ionic_dryer", name: "Ionic Dryer", file: "Ionic Dryer.webp", gram: 24.75, price: fromGram(24.75), icon: "💨" },
+      { id: "love_potion", name: "Love Potion", file: "Love Potion.webp", gram: 25, price: fromGram(25), icon: "🧪" },
+      { id: "ufc_strike", name: "UFC Strike", file: "UFC Strike.webp", gram: 28.4, price: fromGram(28.4), icon: "🥊" },
+      { id: "cupid_charm", name: "Cupid Charm", file: "Cupid Charm.webp", gram: 34, price: fromGram(34), icon: "💘" },
+      { id: "sky_stilettos", name: "Sky Stilettos", file: "Sky Stilettos.webp", gram: 34.98, price: fromGram(34.98), icon: "👠" },
+      { id: "bling_binky", name: "Bling Binky", file: "Bling Binky.webp", gram: 37.36, price: fromGram(37.36), icon: "🍼" },
+      { id: "khabibs_papakha", name: "Khabib's Papakha", file: "Khabibs Papakha.webp", gram: 42.5, price: fromGram(42.5), icon: "🧢" },
+      { id: "rare_bird", name: "Rare Bird", file: "Crystal Eagle.webp", gram: 42.9, price: fromGram(42.9), icon: "🦅" },
+      { id: "eternal_rose", name: "Eternal Rose", file: "Eternal Rose.webp", gram: 43, price: fromGram(43), icon: "🌹" },
+      { id: "electric_skull", name: "Electric Skull", file: "Electric Skull.webp", gram: 43, price: fromGram(43), icon: "💀" },
+      { id: "diamond_ring", name: "Diamond Ring", file: "Diamond Ring.webp", gram: 54.49, price: fromGram(54.49), icon: "💍" },
+      { id: "genie_lamp", name: "Genie Lamp", file: "Genie Lamp.webp", gram: 54.99, price: fromGram(54.99), icon: "🪔" },
+      { id: "bonded_ring", name: "Bonded Ring", file: "Bonded Ring.webp", gram: 63.31, price: fromGram(63.31), icon: "💍" },
+      { id: "vintage_cigar", name: "Vintage Cigar", file: "Vintage Cigar.webp", gram: 63.8, price: fromGram(63.8), icon: "🚬" },
+      { id: "voodoo_doll", name: "Voodoo Doll", file: "Voodoo Doll.webp", gram: 66.8, price: fromGram(66.8), icon: "🧸" },
+      { id: "kissed_frog", name: "Kissed Frog", file: "Kissed Frog.webp", gram: 80.88, price: fromGram(80.88), icon: "🐸" },
+      { id: "swiss_watch", name: "Swiss Watch", file: "Swiss Watch.webp", gram: 83, price: fromGram(83), icon: "⌚" },
+      { id: "gem_signet", name: "Gem Signet", file: "Gem Signet.webp", gram: 90.79, price: fromGram(90.79), icon: "💎" },
+      { id: "artisan_brick", name: "Artisan Brick", file: "Artisan Brick.webp", gram: 103, price: fromGram(103), icon: "🧱" },
+      { id: "perfume_bottle", name: "Perfume Bottle", file: "Perfume Bottle.webp", gram: 105.85, price: fromGram(105.85), icon: "🧴" },
+      { id: "ion_gem", name: "Ion Gem", file: "Ion Gem.webp", gram: 109, price: fromGram(109), icon: "💠" },
+      { id: "mighty_arm", name: "Mighty Arm", file: "Mighty Arm.webp", gram: 166, price: fromGram(166), icon: "💪" },
+      { id: "westside_sign", name: "Westside Sign", file: "Westside Sign.webp", gram: 170, price: fromGram(170), icon: "🤟" },
+      { id: "astral_shard", name: "Astral Shard", file: "Astral Shard.webp", gram: 170.89, price: fromGram(170.89), icon: "🔮" },
+      { id: "nail_bracelet", name: "Nail Bracelet", file: "Nail Bracelet.webp", gram: 176.54, price: fromGram(176.54), icon: "📿" },
+      { id: "loot_bag", name: "Loot Bag", file: "Loot Bag.webp", gram: 186, price: fromGram(186), icon: "👜" },
+      { id: "heroic_helmet", name: "Heroic Helmet", file: "Heroic Helmet.webp", gram: 224, price: fromGram(224), icon: "🪖" },
+      { id: "durovs_glasses", name: "Durovs Glasses", file: "Durovs Glasses.webp", gram: 245.89, price: fromGram(245.89), icon: "🕶️" },
+      { id: "scared_cat", name: "Scared Cat", file: "Scared Cat.webp", gram: 332.9, price: fromGram(332.9), icon: "🐈‍⬛" },
+      { id: "precious_peach", name: "Precious Peach", file: "Precious Peach.webp", gram: 339, price: fromGram(339), icon: "🍑" },
+      { id: "durovs_cap", name: "Durov's Cap", file: "Durov's Cap.webp", gram: 510.5, price: fromGram(510.5), icon: "🧢" },
+      { id: "resistance_dog", name: "Resistance Dog", file: "Resistance Dog.webp", gram: 594.88, price: fromGram(594.88), icon: "🐕" },
+      { id: "intelligence_cup", name: "Intelligence Cup", file: "Intelligence Cup.webp", gram: 1450, price: fromGram(1450), icon: "🏆" },
+      { id: "algorithm_cup", name: "Algorithm Cup", file: "Algorithm Cup.webp", gram: 1550, price: fromGram(1550), icon: "🏆" },
+      { id: "heart_locket", name: "Heart Locket", file: "Heart Locket.webp", gram: 1614.99, price: fromGram(1614.99), icon: "💖" },
+      { id: "plush_pepe", name: "Plush Pepe", file: "Plush Pepe.webp", gram: 8579, price: fromGram(8579), icon: "🐸" },
+      /* Подарки со звёздами (оставлены в ⭐) */
+      { id: "bear_terrorist_stars", name: "Bear Terrorist", file: "Bear Terrorist.webp", gram: null, price: 50, icon: "🧸" },
+      { id: "christmas_tree_stars", name: "Christmas Tree", file: "Christmas Tree.webp", gram: null, price: 50, icon: "🎄" },
+      { id: "bear_zombie_stars", name: "Bear Zombie", file: "Bear Zombie.webp", gram: null, price: 50, icon: "🧸" },
+      { id: "clown_bear_stars", name: "Clown Bear", file: "Clown Bear.webp", gram: null, price: 50, icon: "🤡" },
+      { id: "easter_bear_stars", name: "Easter Bear", file: "Easter Bear.webp", gram: null, price: 50, icon: "🐰" },
+      { id: "football_bear_stars", name: "Football Bear", file: "Football Bear.webp", gram: null, price: 50, icon: "⚽" },
+      { id: "polar_bear_stars", name: "Polar Bear", file: "Polar Bear.webp", gram: null, price: 50, icon: "🐻‍❄️" }
+    ];
+
+    const SNOWMEN_ITEMS = [
+      { id: "bear_terrorist_stars", name: "Bear Terrorist", file: "Bear Terrorist.webp", icon: "🧸", price: 50, weight: 50 },
+      { id: "christmas_tree_stars", name: "Christmas Tree", file: "Christmas Tree.webp", icon: "🎄", price: 50, weight: 47 },
+      { id: "ginger_cookie", name: "Ginger Cookie", file: "Ginger Cookie.webp", icon: "🍪", price: fromGram(8.69), weight: 2.999 },
+      { id: "plush_pepe", name: "Plush Pepe", file: "Plush Pepe.webp", icon: "🐸", price: fromGram(8579), weight: 0.001 }
+    ];
+
+    const FROST_ITEMS = [
+      { id: "polar_bear_stars", name: "Polar Bear", file: "Polar Bear.webp", icon: "🐻‍❄️", price: 50, weight: 75 },
+      { id: "christmas_tree_stars", name: "Christmas Tree", file: "Christmas Tree.webp", icon: "🎄", price: 50, weight: 20 },
+      { id: "sleigh_bell", name: "Sleigh Bell", file: "Sleigh Bell.webp", icon: "🔔", price: fromGram(17.36), weight: 2 },
+      { id: "xmas_stocking", name: "Xmas Stocking", file: "Xmas Stocking.webp", icon: "🧦", price: fromGram(7.86), weight: 1.5 },
+      { id: "ginger_cookie", name: "Ginger Cookie", file: "Ginger Cookie.webp", icon: "🍪", price: fromGram(8.69), weight: 1.49998 },
+      { id: "durovs_cap", name: "Durov's Cap", file: "Durov's Cap.webp", icon: "🧢", price: fromGram(510.5), weight: 0.00002 }
+    ];
+
+    const NEW_YEAR_ITEMS = [
+      { id: "chill_flame", name: "Chill Flame", file: "Chill Flame.webp", icon: "🔥", price: fromGram(7.49), weight: 45 },
+      { id: "christmas_tree_stars", name: "Christmas Tree", file: "Christmas Tree.webp", icon: "🎄", price: 50, weight: 40 },
+      { id: "diamond_ring", name: "Diamond Ring", file: "Diamond Ring.webp", icon: "💍", price: fromGram(54.49), weight: 10 },
+      { id: "swiss_watch", name: "Swiss Watch", file: "Swiss Watch.webp", icon: "⌚", price: fromGram(83), weight: 4.99999 },
+      { id: "heart_locket", name: "Heart Locket", file: "Heart Locket.webp", icon: "💖", price: fromGram(1614.99), weight: 0.00001 }
+    ];
+
+    const CASES = {
+      snowmen: { id: "snowmen", title: "Снеговики", icon: "⛄", assetKey: "case_snowmen", cost: 50, items: SNOWMEN_ITEMS },
+      frost: { id: "frost", title: "Мороз", icon: "❄️", assetKey: "case_frost", cost: 45, items: FROST_ITEMS },
+      newyear: { id: "newyear", title: "Новогодний", icon: "🎄", assetKey: "case_newyear", cost: 200, items: NEW_YEAR_ITEMS }
+    };
+
+    const STORAGE_KEY = "mops_up_upgrade_wheel_v14";
+
+    function renderItemVisual(item) {
+      const fileName = (item && (item.file || item.img)) || "";
+      if (fileName) {
+        const folderUrl = encodeURI(`${GIFT_FOLDER}/${fileName}`);
+        const rootUrl = encodeURI(fileName);
+        const fallbackIcon = (item && item.icon) || "🎁";
+        return `<img class="item-img" src="${folderUrl}" alt="${item.name}" data-step="0" onerror="if(this.dataset.step==='0'){this.dataset.step='1';this.src='${rootUrl}';}else{this.outerHTML='<span class=\\'emoji-fallback\\'>${fallbackIcon}</span>';}" />`;
+      }
+      return `<span class="emoji-fallback">${(item && item.icon) || "🎁"}</span>`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            stars: typeof parsed.stars === "number" ? parsed.stars : 100,
+            inventory: Array.isArray(parsed.inventory) ? parsed.inventory : [],
+            bestWin: typeof parsed.bestWin === "number" ? parsed.bestWin : 0,
+            turnover: typeof parsed.turnover === "number" ? parsed.turnover : 0,
+            gamesPlayed: typeof parsed.gamesPlayed === "number" ? parsed.gamesPlayed : 0
+          };
+        }
+      } catch (e) {}
+
+      return { stars: 100, inventory: [], bestWin: 0, turnover: 0, gamesPlayed: 0 };
+    }
+
+    let state = loadState();
+    let currentCaseKey = "snowmen";
+    let spinCount = 1;
+    let isSpinning = false;
+    let upgradeChance = 0;
+    let selectedSourceUid = null;
+    let customStarsStake = null;
+    let starsModeActive = false;
+    let selectedTargetGift = CATALOG_GIFTS[CATALOG_GIFTS.length - 1];
+    let pickerMode = null;
+    let pointerAngle = 0;
+    let isUpgrading = false;
+
+    const multiReelsContainerEl = document.getElementById("multiReelsContainer");
+    const activeCaseIconEl = document.getElementById("activeCaseIcon");
+    const activeCaseTitleEl = document.getElementById("activeCaseTitle");
+    const openCaseActionBtn = document.getElementById("openCaseActionBtn");
+    const caseResultTextEl = document.getElementById("caseResultText");
+    const profileInventoryGridEl = document.getElementById("profileInventoryGrid");
+    const profileCatalogGridEl = document.getElementById("profileCatalogGrid");
+    const sellAllBtn = document.getElementById("sellAllBtn");
+    const upgradeWheelDiscEl = document.getElementById("upgradeWheelDisc");
+    const pointerRotatorEl = document.getElementById("pointerRotator");
+    const upgradeChanceTextEl = document.getElementById("upgradeChanceText");
+    const sourceSlotValueEl = document.getElementById("sourceSlotValue");
+    const targetSlotValueEl = document.getElementById("targetSlotValue");
+    const wheelCenterLabelEl = document.getElementById("wheelCenterLabel");
+    const stakeModeSummaryEl = document.getElementById("stakeModeSummary");
+    const starsCustomBoxEl = document.getElementById("starsCustomBox");
+    const customStarsInputEl = document.getElementById("customStarsInput");
+    const runUpgradeBtn = document.getElementById("runUpgradeBtn");
+    const upgradeStatusTextEl = document.getElementById("upgradeStatusText");
+    const pickerPanelEl = document.getElementById("pickerPanel");
+    const pickerTitleEl = document.getElementById("pickerTitle");
+    const pickerGridEl = document.getElementById("pickerGrid");
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getSelectedSourceItem() {
+      if (!selectedSourceUid) return null;
+      return state.inventory.find((x) => x.uid === selectedSourceUid) || null;
+    }
+
+    function getCurrentStakeValue() {
+      if (starsModeActive && customStarsStake && customStarsStake > 0) return customStarsStake;
+      const src = getSelectedSourceItem();
+      return src ? src.price : 0;
+    }
+
+    function recalculateChance() {
+      const stake = getCurrentStakeValue();
+      const targetPrice = selectedTargetGift ? selectedTargetGift.price : 0;
+      if (stake <= 0 || targetPrice <= 0) {
+        upgradeChance = 0;
+        return;
+      }
+      upgradeChance = Number(Math.min(95, Math.max(0.01, (stake / targetPrice) * 100)).toFixed(2));
+    }
+
+    function applyWheelSector(chanceVal) {
+      const yellowDeg = (chanceVal / 100) * 360;
+      upgradeWheelDiscEl.style.background = `conic-gradient(var(--gold) 0deg ${yellowDeg}deg, #39456b ${yellowDeg}deg 360deg)`;
+      upgradeChanceTextEl.textContent = `${chanceVal}%`;
+      document.querySelectorAll(".chance-pill-btn").forEach((btn) => {
+        btn.classList.toggle("active", Math.abs(chanceVal - Number(btn.dataset.chance)) < 0.5);
+      });
+    }
+
+    function renderUpgradeUI() {
+      if (isUpgrading) {
+        runUpgradeBtn.disabled = true;
+        return;
+      }
+      recalculateChance();
+      applyWheelSector(upgradeChance);
+      const srcItem = getSelectedSourceItem();
+      if (starsModeActive && customStarsStake && customStarsStake > 0) {
+        sourceSlotValueEl.textContent = `⭐ ${customStarsStake} звёзд`;
+        stakeModeSummaryEl.textContent = `Ставка: ${customStarsStake} ⭐ → шанс ${upgradeChance}%`;
+      } else if (srcItem) {
+        sourceSlotValueEl.textContent = `${srcItem.name} (${srcItem.price} ⭐)`;
+        stakeModeSummaryEl.textContent = `Подарок: ${srcItem.name} → шанс ${upgradeChance}%`;
+      } else {
+        sourceSlotValueEl.textContent = "+ Выбрать";
+        stakeModeSummaryEl.textContent = "Выберите 1 подарок или введите звёзды";
+      }
+      if (selectedTargetGift) {
+        targetSlotValueEl.textContent = `${selectedTargetGift.name} (${selectedTargetGift.price} ⭐)`;
+        wheelCenterLabelEl.textContent = selectedTargetGift.name;
+      }
+      const hasStake =
+        (starsModeActive && customStarsStake && customStarsStake > 0 && state.stars >= customStarsStake) ||
+        (!starsModeActive && Boolean(srcItem));
+      runUpgradeBtn.disabled = isUpgrading || !hasStake || !selectedTargetGift || upgradeChance <= 0;
+    }
+
+    function renderStatsAndStars() {
+      document.querySelectorAll(".stars-display").forEach((el) => (el.textContent = state.stars));
+      document.getElementById("bestWinValue").textContent = state.bestWin;
+      document.getElementById("turnoverValue").textContent = state.turnover;
+      document.getElementById("gamesPlayedValue").textContent = state.gamesPlayed;
+      const totalCost = CASES[currentCaseKey].cost * spinCount;
+      openCaseActionBtn.textContent = `Открыть за ${totalCost} ⭐`;
+      openCaseActionBtn.disabled = isSpinning || state.stars < totalCost;
+      sellAllBtn.disabled = isSpinning || state.inventory.length === 0;
+      if (!isUpgrading && selectedSourceUid && !state.inventory.some((x) => x.uid === selectedSourceUid)) {
+        selectedSourceUid = null;
+      }
+      renderInventory();
+      renderUpgradeUI();
+      saveState();
+    }
+
+    function renderInventory() {
+      if (!state.inventory.length) {
+        profileInventoryGridEl.innerHTML = `<div class="empty-inv">Инвентарь пуст. Открой кейс, чтобы выбить предметы!</div>`;
+        return;
+      }
+      profileInventoryGridEl.innerHTML = state.inventory
+        .map(
+          (item) => `
+          <div class="inv-item">
+            ${renderItemVisual(item)}
+            <div class="inv-item-name">${item.name}</div>
+            <div class="inv-item-price">Цена: ${item.price} ⭐</div>
+            <button class="sell-btn" onclick="sellInventoryItem('${item.uid}')">Продать за ${item.price} ⭐</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    window.sellInventoryItem = function (uid) {
+      const idx = state.inventory.findIndex((x) => x.uid === uid);
+      if (idx === -1) return;
+      const [sold] = state.inventory.splice(idx, 1);
+      if (selectedSourceUid === uid) selectedSourceUid = null;
+      state.stars += sold.price;
+      renderStatsAndStars();
+    };
+
+    sellAllBtn.addEventListener("click", () => {
+      if (!state.inventory.length || isSpinning) return;
+      state.stars += state.inventory.reduce((acc, item) => acc + item.price, 0);
+      state.inventory = [];
+      selectedSourceUid = null;
+      renderStatsAndStars();
+    });
+
+    function renderCatalog() {
+      profileCatalogGridEl.innerHTML = CATALOG_GIFTS.map(
+        (gift) => `
+        <div class="catalog-item" onclick="selectCatalogForUpgrade('${gift.id}')">
+          ${renderItemVisual(gift)}
+          <div class="catalog-name">${gift.name}</div>
+          <div class="catalog-meta">${gift.gram !== null ? `▲ ${gift.gram} GRAM` : "⭐ Stars"}</div>
+          <div class="catalog-price">${gift.price} ⭐</div>
+        </div>
+      `
+      ).join("");
+    }
+
+    window.selectCatalogForUpgrade = function (id) {
+      const found = CATALOG_GIFTS.find((g) => g.id === id);
+      if (!found) return;
+      selectedTargetGift = found;
+      upgradeStatusTextEl.textContent = `Цель в апгрейде: ${found.name} (${found.price} ⭐)`;
+      upgradeStatusTextEl.className = "upgrade-status";
+      renderUpgradeUI();
+      goScreen("upgradeScreen");
+    };
+
+    function openPicker(mode) {
+      if (isUpgrading) return;
+      pickerMode = mode;
+      pickerPanelEl.classList.add("open");
+      if (mode === "source") {
+        pickerTitleEl.textContent = "Ваш подарок из инвентаря";
+        pickerGridEl.innerHTML = state.inventory.length
+          ? state.inventory
+              .map(
+                (item) => `
+              <div class="picker-card ${selectedSourceUid === item.uid ? "selected" : ""}" onclick="pickSourceGift('${item.uid}')">
+                ${renderItemVisual(item)}
+                <div class="inv-item-name">${item.name}</div>
+                <div class="inv-item-price">${item.price} ⭐</div>
+              </div>
+            `
+              )
+              .join("")
+          : `<div class="empty-inv">В инвентаре пока нет подарков.</div>`;
+      } else {
+        pickerTitleEl.textContent = "Хочу получить (из Каталога)";
+        pickerGridEl.innerHTML = CATALOG_GIFTS.map(
+          (gift) => `
+          <div class="picker-card ${selectedTargetGift && selectedTargetGift.id === gift.id ? "selected" : ""}" onclick="pickTargetGift('${gift.id}')">
+            ${renderItemVisual(gift)}
+            <div class="inv-item-name">${gift.name}</div>
+            <div class="catalog-meta">${gift.gram !== null ? `▲ ${gift.gram}` : "⭐"}</div>
+            <div class="inv-item-price">${gift.price} ⭐</div>
+          </div>
+        `
+        ).join("");
+      }
+    }
+
+    window.pickSourceGift = function (uid) {
+      selectedSourceUid = uid;
+      starsModeActive = false;
+      customStarsStake = null;
+      customStarsInputEl.value = "";
+      starsCustomBoxEl.classList.remove("open");
+      pickerPanelEl.classList.remove("open");
+      upgradeStatusTextEl.textContent = "";
+      renderUpgradeUI();
+    };
+
+    window.pickTargetGift = function (id) {
+      const found = CATALOG_GIFTS.find((g) => g.id === id);
+      if (!found) return;
+      selectedTargetGift = found;
+      pickerPanelEl.classList.remove("open");
+      upgradeStatusTextEl.textContent = "";
+      renderUpgradeUI();
+    };
+
+    document.getElementById("sourceSlotCard").addEventListener("click", () => openPicker("source"));
+    document.getElementById("targetSlotCard").addEventListener("click", () => openPicker("target"));
+    document.getElementById("wheelCenterCap").addEventListener("click", () => openPicker("target"));
+    document.getElementById("closePickerBtn").addEventListener("click", () => pickerPanelEl.classList.remove("open"));
+
+    document.querySelectorAll(".chance-pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isUpgrading || !selectedTargetGift) return;
+        starsModeActive = true;
+        selectedSourceUid = null;
+        const neededStars = Math.max(1, Math.round((selectedTargetGift.price * Number(btn.dataset.chance)) / 100));
+        customStarsStake = neededStars;
+        customStarsInputEl.value = String(neededStars);
+        renderUpgradeUI();
+      });
+    });
+
+    document.getElementById("toggleStarsInputBtn").addEventListener("click", () => {
+      if (!isUpgrading) starsCustomBoxEl.classList.toggle("open");
+    });
+
+    document.getElementById("applyCustomStarsBtn").addEventListener("click", () => {
+      const val = Math.floor(Number(customStarsInputEl.value));
+      if (!val || val <= 0) return;
+      starsModeActive = true;
+      customStarsStake = val;
+      selectedSourceUid = null;
+      starsCustomBoxEl.classList.remove("open");
+      renderUpgradeUI();
+    });
+
+    runUpgradeBtn.addEventListener("click", () => {
+      if (isUpgrading || !selectedTargetGift) return;
+      const srcItem = getSelectedSourceItem();
+      const usingStars = Boolean(starsModeActive && customStarsStake && customStarsStake > 0);
+      recalculateChance();
+      if (upgradeChance <= 0) return;
+      const lockedChance = upgradeChance;
+      const yellowDeg = (lockedChance / 100) * 360;
+      applyWheelSector(lockedChance);
+      if (usingStars) {
+        if (state.stars < customStarsStake) return;
+        state.stars -= customStarsStake;
+        state.turnover += customStarsStake;
+      } else {
+        if (!srcItem) return;
+        state.turnover += srcItem.price;
+        const idx = state.inventory.findIndex((x) => x.uid === srcItem.uid);
+        if (idx !== -1) state.inventory.splice(idx, 1);
+      }
+      state.gamesPlayed += 1;
+      isUpgrading = true;
+      upgradeStatusTextEl.textContent = "Крутим стрелочку...";
+      upgradeStatusTextEl.className = "upgrade-status";
+      runUpgradeBtn.disabled = true;
+      saveState();
+
+      const margin = Math.min(2, yellowDeg / 4, (360 - yellowDeg) / 4);
+      const isWin = Math.random() * 100 < lockedChance;
+      const finalSectorAngle = isWin
+        ? margin + Math.random() * Math.max(0.1, yellowDeg - margin * 2)
+        : yellowDeg + margin + Math.random() * Math.max(0.1, 360 - yellowDeg - margin * 2);
+      const currentMod = ((pointerAngle % 360) + 360) % 360;
+      pointerAngle += 360 * 5 + ((finalSectorAngle - currentMod + 360) % 360);
+      pointerRotatorEl.style.transform = `rotate(${pointerAngle}deg)`;
+
+      setTimeout(() => {
+        const landedMod = ((pointerAngle % 360) + 360) % 360;
+        if (landedMod >= 0 && landedMod < yellowDeg) {
+          state.inventory.unshift({
+            uid: Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+            id: selectedTargetGift.id,
+            name: selectedTargetGift.name,
+            icon: selectedTargetGift.icon,
+            file: selectedTargetGift.file,
+            price: selectedTargetGift.price
+          });
+          if (selectedTargetGift.price > state.bestWin) state.bestWin = selectedTargetGift.price;
+          upgradeStatusTextEl.textContent = `Успех! Вы выиграли ${selectedTargetGift.name} (${selectedTargetGift.price} ⭐)`;
+          upgradeStatusTextEl.className = "upgrade-status win";
+        } else {
+          upgradeStatusTextEl.textContent = "Вы проиграли";
+          upgradeStatusTextEl.className = "upgrade-status lose";
+        }
+        selectedSourceUid = null;
+        customStarsStake = null;
+        starsModeActive = false;
+        customStarsInputEl.value = "";
+        isUpgrading = false;
+        renderStatsAndStars();
+      }, 3100);
+    });
+
+    function goScreen(screenId) {
+      if (isSpinning || isUpgrading) return;
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.target === screenId);
+      });
+    }
+
+    document.getElementById("openUpgradeGameBtn").addEventListener("click", () => {
+      upgradeStatusTextEl.textContent = "";
+      renderUpgradeUI();
+      goScreen("upgradeScreen");
+    });
+
+    function buildMultiReels(count, items) {
+      multiReelsContainerEl.innerHTML = "";
+      for (let r = 0; r < count; r++) {
+        const stage = document.createElement("div");
+        stage.className = "spinner-stage";
+        stage.innerHTML = `
+          <div class="arrow-top"></div>
+          <div class="reel-track" id="reelTrack_${r}">${items
+            .map(
+              (item, index) => `
+              <div class="reel-card ${index === 2 ? "center-highlight" : ""}">
+                ${renderItemVisual(item)}
+                <div class="reel-name">${item.name}</div>
+                <div class="reel-price">${item.price} ⭐</div>
+                <div class="reel-chance">${item.weight}%</div>
+              </div>
+            `
+            )
+            .join("")}</div>
+          <div class="arrow-bottom"></div>
+        `;
+        multiReelsContainerEl.appendChild(stage);
+      }
+    }
+
+    function openCaseView(caseKey) {
+      currentCaseKey = caseKey;
+      const c = CASES[caseKey];
+      activeCaseIconEl.innerHTML = `<img alt="${c.title}" />`;
+      bindImageWithFallback(activeCaseIconEl.querySelector("img"), ASSET_CANDIDATES[c.assetKey], (el) => {
+        el.outerHTML = `<span>${c.icon}</span>`;
+      });
+      activeCaseTitleEl.textContent = c.title;
+      caseResultTextEl.textContent = "";
+      buildMultiReels(spinCount, c.items);
+      renderStatsAndStars();
+      goScreen("caseOpenScreen");
+    }
+
+    document.querySelectorAll(".count-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (isSpinning) return;
+        spinCount = Number(btn.dataset.count) || 1;
+        document.querySelectorAll(".count-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        buildMultiReels(spinCount, CASES[currentCaseKey].items);
+        renderStatsAndStars();
+      });
+    });
+
+    function pickWeighted(items) {
+      const total = items.reduce((sum, item) => sum + item.weight, 0);
+      let r = Math.random() * total;
+      for (const item of items) {
+        r -= item.weight;
+        if (r <= 0) return item;
+      }
+      return items[0];
+    }
+
+    openCaseActionBtn.addEventListener("click", () => {
+      const c = CASES[currentCaseKey];
+      const totalCost = c.cost * spinCount;
+      if (isSpinning || state.stars < totalCost) return;
+      isSpinning = true;
+      state.stars -= totalCost;
+      state.turnover += totalCost;
+      state.gamesPlayed += spinCount;
+      caseResultTextEl.textContent = `Крутим (${spinCount}x)...`;
+      buildMultiReels(spinCount, c.items);
+      renderStatsAndStars();
+      const targetIndex = 22;
+      const wonItems = [];
+      for (let r = 0; r < spinCount; r++) {
+        const won = pickWeighted(c.items);
+        wonItems.push(won);
+        const seq = Array.from({ length: 30 }, (_, i) =>
+          i === targetIndex ? won : c.items[Math.floor(Math.random() * c.items.length)]
+        );
+        const track = document.getElementById(`reelTrack_${r}`);
+        track.style.transition = "none";
+        track.style.transform = "translateX(0px)";
+        track.innerHTML = seq
+          .map(
+            (item) => `
+            <div class="reel-card">
+              ${renderItemVisual(item)}
+              <div class="reel-name">${item.name}</div>
+              <div class="reel-price">${item.price} ⭐</div>
+              <div class="reel-chance">${item.weight}%</div>
+            </div>
+          `
+          )
+          .join("");
+      }
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          const offset = targetIndex * 122 + 56;
+          for (let r = 0; r < spinCount; r++) {
+            const track = document.getElementById(`reelTrack_${r}`);
+            track.style.transition = `transform ${2.7 + r * 0.14}s cubic-bezier(0.12, 0.82, 0.2, 1)`;
+            track.style.transform = `translateX(-${offset}px)`;
+          }
+        })
+      );
+      setTimeout(() => {
+        wonItems.forEach((wonItem, idx) => {
+          state.inventory.unshift({
+            uid: Date.now().toString(36) + "_" + idx + "_" + Math.random().toString(36).slice(2, 6),
+            id: wonItem.id,
+            name: wonItem.name,
+            icon: wonItem.icon,
+            file: wonItem.file,
+            price: wonItem.price
+          });
+          if (wonItem.price > state.bestWin) state.bestWin = wonItem.price;
+        });
+        isSpinning = false;
+        caseResultTextEl.textContent = `Выпало: ${wonItems.map((x) => `${x.name} (${x.price} ⭐)`).join(", ")}`;
+        renderStatsAndStars();
+      }, 2850 + (spinCount - 1) * 140);
+    });
+
+    function addTopupStars() {
+      state.stars += 100;
+      renderStatsAndStars();
+    }
+
+    document.getElementById("topupBtnHome").addEventListener("click", addTopupStars);
+    document.getElementById("topupBtnUpgrade").addEventListener("click", addTopupStars);
+    document.getElementById("topupBtnCases").addEventListener("click", addTopupStars);
+    document.getElementById("topupBtnProfile").addEventListener("click", addTopupStars);
+
+    document.querySelectorAll(".nav-item").forEach((btn) => {
+      btn.addEventListener("click", () => goScreen(btn.dataset.target));
+    });
+
+    initAssets();
+    renderCatalog();
+    renderStatsAndStars();
+  </script>
+</body>
+</html>
